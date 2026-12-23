@@ -1,0 +1,17 @@
+{
+  "name": "Andy D Liu",
+  "role": "Electrical Engineering Undergraduate",
+  "institution": "UCLA",
+  "headline": "Exploring hardware, from circuits to systems.",
+  "intro": "I'm an electrical engineering undergraduate at UCLA interested in computer architecture, integrated circuits, and hardware systems.",
+  "interests": ["Computer architecture", "Integrated circuits & VLSI", "Embedded & hardware systems"],
+  "about": "I'm studying electrical engineering at UCLA. My technical interests span computer architecture, IC design, and the relationship between hardware and the systems it enables.",
+  "personal": "Outside engineering, I'm a pianist with a particular interest in classical music.",
+  "portrait": "",
+  "resume": "",
+  "contact": {
+    "email": "",
+    "github": "",
+    "linkedin": ""
+  }
+}
