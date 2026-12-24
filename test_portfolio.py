@@ -7,6 +7,9 @@ root=Path(__file__).resolve().parent
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)/"site"
     shutil.copytree(root,work,ignore=shutil.ignore_patterns("dist",".git"))
+    # Isolate empty-gallery fixtures from real portfolio content.
+    for pattern in ("project-*.md", "research-*.md"):
+        for existing in work.glob(pattern): existing.unlink()
     subprocess.run(["python",str(work/"build.py")],check=True)
     def url(name): return (work/"dist"/name).as_uri()
     with sync_playwright() as pw:

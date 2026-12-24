@@ -11,6 +11,9 @@ class Links(HTMLParser):
             if name in ("href","src") and value and not value.startswith(("#","http","mailto:")): self.links.append(value)
 with tempfile.TemporaryDirectory() as tmp:
     work=Path(tmp)/"site"; shutil.copytree(root,work,ignore=shutil.ignore_patterns("dist",".git"))
+    # Isolate empty-gallery fixtures from real portfolio content.
+    for pattern in ("project-*.md", "research-*.md"):
+        for existing in work.glob(pattern): existing.unlink()
     def build():
         subprocess.run(["python",str(work/"build.py")],check=True)
         pages=list((work/"dist").rglob("*.html"))

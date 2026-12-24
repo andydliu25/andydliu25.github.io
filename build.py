@@ -10,7 +10,7 @@ OUT = ROOT / "dist"
 SITE = json.loads((ROOT / "site.json").read_text())
 NAV = [("Home","index.html"),("Projects","projects.html"),("Research","research.html"),("About","about.html"),("CV","cv.html")]
 def e(x): return html.escape(str(x),quote=True)
-MEDIA_EXTENSIONS = {".png",".jpg",".jpeg",".webp",".gif",".svg",".pdf",".avif",".bmp",".mp4",".webm",".ico"}
+MEDIA_EXTENSIONS = {".png",".jpg",".jpeg",".webp",".gif",".svg",".pdf",".avif",".bmp",".mp4",".webm",".ico",".zip"}
 def asset(path,prefix=""):
     if not path: return ""
     p = Path(path)
@@ -91,7 +91,7 @@ def heading(title,desc=""):
 def card(item,section,prefix=""):
     cover=asset(item.get("cover",""),prefix)
     img=f'<img src="{e(cover)}" alt="{e(item.get("cover_alt",item["title"]))}" loading="lazy">' if cover else ""
-    return f'<article class="project-card" data-domain="{e(item["domain"])}" data-date="{e(item["date"])}">{img}<div class="card-body"><div class="meta">{e(item["domain"])} · {e(item["date"][:4])}</div><h3><a href="{prefix}{section}/{item["slug"]}.html">{e(item["title"])}</a></h3><p>{e(item["summary"])}</p></div></article>'
+    return f'<article class="project-card" data-domain="{e(item["domain"])}" data-date="{e(item["date"])}">{img}<div class="card-body"><div class="meta">{e(item["domain"])} · {e(item.get("date_label", item["date"][:4]))}</div><h3><a href="{prefix}{section}/{item["slug"]}.html">{e(item["title"])}</a></h3><p>{e(item["summary"])}</p></div></article>'
 def empty(message,identifier="",hidden=False):
     return f'<div class="empty" {f"id={identifier}" if identifier else ""} {"hidden" if hidden else ""}><p>{e(message)}</p></div>'
 def build():
@@ -124,7 +124,25 @@ def build():
         for item in items:
             img=asset(item.get("cover",""),"../")
             cover=f'<img class="detail-cover" src="{e(img)}" alt="{e(item.get("cover_alt",item["title"]))}">' if img else ""
-            body=f'<header class="page-header detail-header"><a class="back" href="../{section}.html">← {active}</a><div class="eyebrow">{e(item["domain"])} · {e(item["date"][:4])}</div><h1>{e(item["title"])}</h1><p>{e(item["summary"])}</p></header><div class="page-body">{cover}<article class="prose">{markdown(item["body"],"../")}</article></div>'
+            layout = item.get("layout")
+            if layout == "minilang":
+                from portfolio_extras import case_study
+                article = case_study(item, ROOT, markdown, inline, e)
+                tags = '<div class="tech-tags">' + ''.join(f'<span>{e(tag)}</span>' for tag in item.get("tags", [])) + '</div>'
+            else:
+                article = markdown(item["body"], "../")
+                tags = ""
+            article_class = "prose minilang-case" if layout=="minilang" else "prose"
+            actions = ""
+            if item.get("links"):
+                buttons = []
+                for i, link in enumerate(item["links"]):
+                    style = "button primary" if i == 0 else "button"
+                    buttons.append(f'<a class="{style}" href="{e(safe_link(link["url"], "../"))}">{e(link["label"])}</a>')
+                actions = '<div class="actions">' + ''.join(buttons) + '</div>'
+                if item.get("links_note"):
+                    actions += f'<p class="project-link-note">{e(item["links_note"])}</p>'
+            body=f'<header class="page-header detail-header"><a class="back" href="../{section}.html">← {active}</a><div class="eyebrow">{e(item["domain"])} · {e(item.get("date_label", item["date"][:4]))}</div><h1>{e(item["title"])}</h1><p>{e(item["summary"])}</p>{tags}{actions}</header><div class="page-body">{cover}<article class="{article_class}">{article}</article></div>'
             write(f'{section}/{item["slug"]}.html',page(item["title"],active,body,"../"))
     print(f"Built {len(list(OUT.rglob('*.html')))} pages in {OUT}")
 if __name__=="__main__": build()
