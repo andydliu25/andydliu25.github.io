@@ -1,6 +1,9 @@
 ---
 {
   "title": "MiniLang Compiler",
+  "cover": "cover.png",
+  "cover_alt": "MiniLang compiler playground",
+  "cover_caption": "MiniLang source code and generated x86-64 assembly.",
   "date": "2026-07-01",
   "domain": "Computer Architecture & Systems",
   "summary": "Independent C++ compiler translating a custom signed 64-bit integer language into Linux x86-64 assembly.",
