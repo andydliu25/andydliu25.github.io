@@ -42,3 +42,27 @@ main.shell{width:100%;margin-top:0;margin-bottom:0}
 .zoom-viewport img{display:block;width:auto;max-width:100%;height:auto;margin:auto}
 .zoom-viewport.full img{max-width:none;margin:0}
 @media(max-width:620px){.project-meta{grid-template-columns:1fr;gap:12px}.image-zoom{padding:3px}.image-dialog .zoom-controls span{flex-basis:100%}}
+/* Resume PDF preview */
+.cv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.cv-preview {
+    display: block;
+    width: 100%;
+    max-width: 900px;
+    aspect-ratio: 8.5 / 12;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+}
+
+@media (max-width: 620px) {
+    .cv-preview {
+        display: none;
+    }
+}

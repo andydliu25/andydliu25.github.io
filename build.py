@@ -158,7 +158,13 @@ def build():
     about=heading("About")+f'<div class="page-body about-grid"><div class="prose"><h2>{e(SITE["name"])}</h2><p>{e(SITE["about"])}</p><h2>Beyond engineering</h2><p>{e(SITE["personal"])}</p></div><aside>{picture}<dl class="about-info"><dt>Institution</dt><dd>{e(SITE["institution"])}</dd><dt>Field</dt><dd>Electrical engineering</dd></dl>{contact_links()}</aside></div>'
     write("about.html",page("About","About",about))
     resume=asset(SITE.get("resume",""))
-    cv=f'<a class="button primary" href="{e(resume)}" download>Download CV (PDF)</a>' if resume else empty("A downloadable CV will be available here.")
+    cv = (
+        f'<div class="cv-actions">'
+        f'<a class="button primary" href="{e(resume)}" download>Download CV (PDF)</a>'
+        f'<a class="button" href="{e(resume)}" target="_blank" rel="noopener">Open PDF</a>'
+        f'</div>'
+        f'<iframe class="cv-preview" src="{e(resume)}#view=FitH" title="Résumé PDF preview"></iframe>'
+    ) if resume else empty("A downloadable CV will be available here.")
     write("cv.html",page("CV","CV",heading("Curriculum vitae")+'<div class="page-body">'+cv+'</div>'))
     for section,items,active in [("projects",projects,"Projects"),("research",research,"Research")]:
         for item in items:
