@@ -1,8 +1,10 @@
 """Opt-in MiniLang case study: render source-backed diagrams and recorded compiler artifacts."""
 import json, re
 
-def case_study(item, root, markdown, inline, e):
-    data=json.loads((root/"compiler-examples.json").read_text())
+def case_study(item, root, markdown, inline, e, asset):
+    data_path = root/"assets"/"compiler-examples.json"
+    if not data_path.is_file(): data_path = root/"compiler-examples.json"
+    data=json.loads(data_path.read_text(encoding="utf-8"))
     examples={x["id"]:x for x in data["examples"]}
     def code(text,lang=""):
         # Token highlighting only for ordinary source words, numeric literals and comments.
@@ -103,7 +105,7 @@ L1:
             out+='</ul>'
         else: out+='<p class="demo-note">The final 3 is printed after the loop ends.</p>'
         label="Download comparison" if comparison else "Download example"
-        return out+f'<a class="button" download href="../assets/{id}.zip">{label} (.zip)</a></section>'
+        return out+f'<a class="button" download href="{e(asset(("assets/" if (root/"assets"/(id+".zip")).is_file() else "")+id+".zip","../"))}">{label} (.zip)</a></section>'
     def render(s):
         # Keep original Markdown prose and code; handle tables and approved custom blocks.
         lines=s.splitlines(); output=[]; buf=[]; i=0

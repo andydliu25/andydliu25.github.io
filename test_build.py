@@ -14,6 +14,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # Isolate empty-gallery fixtures from real portfolio content.
     for pattern in ("project-*.md", "research-*.md"):
         for existing in work.glob(pattern): existing.unlink()
+    for section in ("projects", "research"):
+        if (work/section).exists(): shutil.rmtree(work/section)
     def build():
         subprocess.run(["python",str(work/"build.py")],check=True)
         pages=list((work/"dist").rglob("*.html"))
@@ -24,8 +26,10 @@ with tempfile.TemporaryDirectory() as tmp:
         return pages
     assert len(build())==5
     template=(work/"item.example.md").read_text()
-    (work/"project-example-one.md").write_text(template.replace("Your project title","Test project").replace('"featured": false','"featured": true'))
-    (work/"research-example-research.md").write_text(template)
+    (work/"projects/example-one").mkdir(parents=True)
+    (work/"projects/example-one/project.md").write_text(template.replace("Your project title","Test project").replace('"featured": false','"featured": true'))
+    (work/"research/example-research").mkdir(parents=True)
+    (work/"research/example-research/project.md").write_text(template)
     assert len(build())==7
     assert "Test project" in (work/"dist/index.html").read_text()
     assert 'data-domain="Digital IC &amp; VLSI"' in (work/"dist/projects.html").read_text()

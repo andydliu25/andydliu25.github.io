@@ -10,6 +10,8 @@ with tempfile.TemporaryDirectory() as tmp:
     # Isolate empty-gallery fixtures from real portfolio content.
     for pattern in ("project-*.md", "research-*.md"):
         for existing in work.glob(pattern): existing.unlink()
+    for section in ("projects", "research"):
+        if (work/section).exists(): shutil.rmtree(work/section)
     subprocess.run(["python",str(work/"build.py")],check=True)
     def url(name): return (work/"dist"/name).as_uri()
     with sync_playwright() as pw:
