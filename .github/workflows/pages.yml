@@ -21,7 +21,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install resume compiler
+        run: python -m pip install typst==0.15.2 pypdf==6.21.4
+      - name: Compile and validate resume
+        run: |
+          python - <<'PY'
+          import typst
+          from pypdf import PdfReader
+
+          # build.py expects shared PDF assets at the repository root.
+          typst.compile(
+              "resume/resume.typ",
+              output="resume.pdf",
+              font_paths=["resume/fonts"],
+              ignore_system_fonts=True,
+          )
+          if len(PdfReader("resume.pdf").pages) != 1:
+              raise SystemExit("Resume exceeds one page; previous deployment remains live.")
+          PY
       - run: python build.py
+      - name: Verify published resume
+        run: |
+          test -s dist/assets/resume.pdf
+          grep -q 'href="assets/resume.pdf"' dist/cv.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

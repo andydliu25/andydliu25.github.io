@@ -1,0 +1,6 @@
+{
+  "tinymist.systemFonts": false,
+  "tinymist.fontPaths": ["${workspaceFolder}/resume/fonts"],
+  "tinymist.exportPdf": "onSave",
+  "tinymist.outputPath": "$root/$dir/$name"
+}
