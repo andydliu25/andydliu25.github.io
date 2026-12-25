@@ -34,3 +34,42 @@
     if(mode)mode.addEventListener('change',()=>demo.querySelectorAll('[data-variant]').forEach(p=>p.hidden=p.dataset.variant!==mode.value));
   });
 })();
+
+(() => {
+  const links = [...document.querySelectorAll('[data-image-zoom]')];
+  if (!links.length || !('HTMLDialogElement' in window)) return;
+  const dialog = document.createElement('dialog');
+  dialog.className = 'image-dialog';
+  dialog.setAttribute('aria-label','Enlarged project image');
+  dialog.innerHTML = '<div class="zoom-controls"><span></span><button type="button" data-full aria-pressed="false">Full size</button><button type="button" data-close>Close</button></div><div class="zoom-viewport"><img alt=""></div>';
+  document.body.append(dialog);
+  const viewport = dialog.querySelector('.zoom-viewport');
+  const image = viewport.querySelector('img');
+  const full = dialog.querySelector('[data-full]');
+  let opener;
+  function reset() {
+    viewport.classList.remove('full');
+    full.textContent = 'Full size';
+    full.setAttribute('aria-pressed','false');
+    viewport.scrollTop = viewport.scrollLeft = 0;
+  }
+  for (const link of links) link.addEventListener('click', event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    opener = link;
+    reset();
+    image.src = link.href;
+    image.alt = link.querySelector('img').alt;
+    dialog.querySelector('span').textContent = image.alt;
+    dialog.showModal();
+    dialog.querySelector('[data-close]').focus();
+  });
+  full.addEventListener('click', () => {
+    const expanded = viewport.classList.toggle('full');
+    full.setAttribute('aria-pressed',String(expanded));
+    full.textContent = expanded ? 'Fit to window' : 'Full size';
+  });
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('close', () => { reset(); opener?.focus(); image.removeAttribute('src'); });
+})();

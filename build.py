@@ -94,6 +94,19 @@ def card(item,section,prefix=""):
     return f'<article class="project-card" data-domain="{e(item["domain"])}" data-date="{e(item["date"])}">{img}<div class="card-body"><div class="meta">{e(item["domain"])} · {e(item.get("date_label", item["date"][:4]))}</div><h3><a href="{prefix}{section}/{item["slug"]}.html">{e(item["title"])}</a></h3><p>{e(item["summary"])}</p></div></article>'
 def empty(message,identifier="",hidden=False):
     return f'<div class="empty" {f"id={identifier}" if identifier else ""} {"hidden" if hidden else ""}><p>{e(message)}</p></div>'
+def project_figure(src, alt, caption, cover=False):
+    cls = "case-figure project-figure" + (" project-cover" if cover else "")
+    return (f'<figure class="{cls}"><a class="image-zoom" href="{e(src)}" data-image-zoom '
+            f'aria-label="Enlarge {e(alt)}"><img src="{e(src)}" alt="{e(alt)}"'
+            + (' loading="lazy"' if not cover else '') + '></a>'
+            + (f'<figcaption>{e(caption)}</figcaption>' if caption else '') + '</figure>')
+def project_metadata(item):
+    fields = item.get("project_meta", {})
+    if not fields: return ""
+    order = ("Context", "Role", "Timeline", "Tools", "Status")
+    return '<dl class="project-meta">' + ''.join(
+        f'<div><dt>{e(label)}</dt><dd>{e(fields[label])}</dd></div>'
+        for label in order if fields.get(label)) + '</dl>'
 def build():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(); (OUT/"assets").mkdir(); write(".nojekyll","")
@@ -123,16 +136,19 @@ def build():
     for section,items,active in [("projects",projects,"Projects"),("research",research,"Research")]:
         for item in items:
             img=asset(item.get("cover",""),"../")
-            cover=f'<img class="detail-cover" src="{e(img)}" alt="{e(item.get("cover_alt",item["title"]))}">' if img else ""
+            cover=project_figure(img, item.get("cover_alt",item["title"]),item.get("cover_caption",""),True) if img else ""
             layout = item.get("layout")
             if layout == "minilang":
                 from portfolio_extras import case_study
                 article = case_study(item, ROOT, markdown, inline, e)
-                tags = '<div class="tech-tags">' + ''.join(f'<span>{e(tag)}</span>' for tag in item.get("tags", [])) + '</div>'
+            elif layout == "technical":
+                from technical_case import technical_case
+                article = technical_case(item, markdown, inline, e, asset, project_figure)
             else:
                 article = markdown(item["body"], "../")
-                tags = ""
-            article_class = "prose minilang-case" if layout=="minilang" else "prose"
+            tags = '<div class="tech-tags">' + ''.join(f'<span>{e(tag)}</span>' for tag in item.get("tags", [])) + '</div>' if item.get("tags") else ""
+            article_class = "prose minilang-case" if layout=="minilang" else "prose technical-case" if layout=="technical" else "prose"
+            metadata = project_metadata(item)
             actions = ""
             if item.get("links"):
                 buttons = []
@@ -142,7 +158,7 @@ def build():
                 actions = '<div class="actions">' + ''.join(buttons) + '</div>'
                 if item.get("links_note"):
                     actions += f'<p class="project-link-note">{e(item["links_note"])}</p>'
-            body=f'<header class="page-header detail-header"><a class="back" href="../{section}.html">← {active}</a><div class="eyebrow">{e(item["domain"])} · {e(item.get("date_label", item["date"][:4]))}</div><h1>{e(item["title"])}</h1><p>{e(item["summary"])}</p>{tags}{actions}</header><div class="page-body">{cover}<article class="{article_class}">{article}</article></div>'
+            body=f'<header class="page-header detail-header"><a class="back" href="../{section}.html">← {active}</a><div class="eyebrow">{e(item["domain"])}{("" if metadata else " · "+e(item.get("date_label",item["date"][:4])))}</div><h1>{e(item["title"])}</h1><p>{e(item.get("subtitle",item["summary"]))}</p>{metadata}{tags}{actions}</header><div class="page-body">{cover}<article class="{article_class}">{article}</article></div>'
             write(f'{section}/{item["slug"]}.html',page(item["title"],active,body,"../"))
     print(f"Built {len(list(OUT.rglob('*.html')))} pages in {OUT}")
 if __name__=="__main__": build()

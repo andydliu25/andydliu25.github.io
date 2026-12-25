@@ -16,3 +16,29 @@ main.shell{width:100%;margin-top:0;margin-bottom:0}
 @media(max-width:620px){.diagram-grid,.diagram-grid.two{grid-template-columns:minmax(0,1fr)}.result-summary{padding:15px}.result-grid{gap:18px 12px}.result-metric strong{font-size:1.3rem}.tree{max-width:230px;margin:0 auto}.call-chain{max-width:250px;margin:auto}.diagram-pane{padding:13px}}
 
 .detail-header .actions{margin-top:22px}.detail-header .project-link-note{font-size:.88rem;line-height:1.5;margin:12px 0 0}
+
+/* Shared project header and long-form projects */
+.detail-header{max-width:970px}
+.detail-header>p:first-of-type{max-width:800px}
+.project-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 28px;margin:24px 0 0;padding:20px 0;border-block:1px solid var(--line)}
+.project-meta dt{font-size:.78rem;font-weight:650;color:var(--muted);margin:0 0 3px}
+.project-meta dd{font-size:.95rem;font-weight:550;margin:0;overflow-wrap:anywhere}
+.technical-case{max-width:970px}
+.technical-case .case-section{border-top:1px solid var(--line);padding:28px 0 35px;scroll-margin-top:20px}
+.technical-case .case-section>h2{margin:0 0 20px}
+.technical-case .case-section>h3{margin-top:30px}
+.project-figure{max-width:970px;margin:24px 0}
+.project-cover{margin:0 0 30px}
+.project-figure img{width:auto;max-width:100%;max-height:780px;height:auto;object-fit:contain;margin:auto}
+.project-figure figcaption{margin-top:8px}
+.image-zoom{display:block;background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;padding:8px;cursor:zoom-in}
+.image-zoom:hover{border-color:var(--accent)}
+.image-dialog{box-sizing:border-box;width:min(96vw,1500px);max-width:96vw;max-height:95vh;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text)}
+.image-dialog::backdrop{background:#000b}
+.image-dialog .zoom-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}
+.image-dialog .zoom-controls span{flex:1;font-size:.85rem}
+.image-dialog .zoom-controls button{cursor:pointer;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px}
+.zoom-viewport{max-height:80vh;overflow:auto;background:white;padding:10px}
+.zoom-viewport img{display:block;width:auto;max-width:100%;height:auto;margin:auto}
+.zoom-viewport.full img{max-width:none;margin:0}
+@media(max-width:620px){.project-meta{grid-template-columns:1fr;gap:12px}.image-zoom{padding:3px}.image-dialog .zoom-controls span{flex-basis:100%}}

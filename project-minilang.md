@@ -1,9 +1,6 @@
 ---
 {
   "title": "MiniLang Compiler",
-  "cover": "minilang-cover.png",
-  "cover_alt": "MiniLang compiler playground",
-  "cover_caption": "MiniLang source code and generated x86-64 assembly.",
   "date": "2026-07-01",
   "domain": "Computer Architecture & Systems",
   "summary": "Independent C++ compiler translating a custom signed 64-bit integer language into Linux x86-64 assembly.",
@@ -26,7 +23,14 @@
       "url": "https://github.com/andydliu25/MiniLang-Compiler"
     }
   ],
-  "links_note": "The interactive playground was written by ChatGPT to make the compiler easier to use in a browser."
+  "links_note": "The interactive playground was written by ChatGPT to make the compiler easier to use in a browser.",
+  "project_meta": {
+    "Context": "Independent project",
+    "Role": "Compiler design and implementation",
+    "Timeline": "July 2026 (completed)",
+    "Tools": "C++17, GCC",
+    "Status": "Compiler completed"
+  }
 }
 ---
 
