@@ -11,8 +11,8 @@ Then visit http://localhost:8000. Python 3.10+ is needed to rebuild, not to open
 
 ## Update content
 - `site.json`: name, homepage text, interests, biography, portrait, CV and contact details. Empty optional fields are intentionally hidden.
-- To add a project, copy `item.example.md` to a root-level file named `project-your-title.md`. Edit the JSON header (title, ISO date, domain, summary, optional cover, optional cover_alt, featured). Add the narrative after the second separator. For research, name the file `research-your-title.md`.
-- Upload photos, diagrams and PDFs directly into the repository root. Reference as `my-file.png`, including in Markdown image links. The portrait and CV fields follow the same convention.
+- To add a project, create `projects/your-slug/project.md` using `item.example.md`. For research, use `research/your-slug/project.md`.
+- Store each project's cover next to its Markdown file and its figures, PDFs and downloads in its own `assets/` folder. Reference them as `cover.png` or `assets/my-file.png`. Shared portrait and CV files remain at the repository root.
 - Markdown supports headings ## and ###, paragraphs, unordered lists, inline code, bold, fenced code, links and images. Raw HTML, tables, math rendering and nested lists are not supported yet.
 - Run `python build.py` to regenerate the entire site. Never manually edit `dist`; it is overwritten on rebuild.
 
