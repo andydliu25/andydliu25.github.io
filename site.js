@@ -3,13 +3,36 @@
   function sync(){const dark=root.dataset.theme==='dark';theme.textContent=dark?'Light':'Dark';theme.setAttribute('aria-label',dark?'Switch to light mode':'Switch to dark mode');}
   sync();
   theme.addEventListener('click',()=>{root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('portfolio-theme',root.dataset.theme)}catch{}sync()});
-  const menu=document.getElementById('menu-toggle'), nav=document.getElementById('navlinks');
-  menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=open?'Close':'Menu'});
-  const domain=document.getElementById('domain'), sort=document.getElementById('sort'), gallery=document.getElementById('gallery');
+  const gallery=document.getElementById('gallery');
   if(!gallery)return;
+  const search=document.getElementById('project-search'), type=document.getElementById('project-type'), sort=document.getElementById('sort');
   const cards=[...gallery.querySelectorAll('.project-card')], count=document.getElementById('count'), empty=document.getElementById('filter-empty');
-  function update(){let visible=0;const selected=domain.value;cards.sort((a,b)=>sort.value==='oldest'?a.dataset.date.localeCompare(b.dataset.date):b.dataset.date.localeCompare(a.dataset.date)).forEach(card=>{card.hidden=!!selected&&card.dataset.domain!==selected;if(!card.hidden)visible++;gallery.appendChild(card)});count.textContent=visible+' '+(visible===1?'project':'projects');empty.hidden=visible!==0}
-  domain.addEventListener('change',update);sort.addEventListener('change',update);update();
+  const chips=[...document.querySelectorAll('.domain-chip')];
+  let domain='';
+  function update(){
+    const terms=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    let visible=0;
+    cards.sort((a,b)=>sort.value==='alpha'?a.dataset.title.localeCompare(b.dataset.title):sort.value==='oldest'?a.dataset.date.localeCompare(b.dataset.date):b.dataset.date.localeCompare(a.dataset.date));
+    for(const card of cards){
+      const matchesDomain=!domain||JSON.parse(card.dataset.domains).includes(domain);
+      const matchesType=!type.value||card.dataset.type===type.value;
+      const haystack=(card.textContent+' '+card.dataset.keywords+' '+card.dataset.type).toLowerCase();
+      card.hidden=!(matchesDomain&&matchesType&&terms.every(t=>haystack.includes(t)));
+      if(!card.hidden)visible++;
+      gallery.appendChild(card);
+    }
+    count.textContent=visible+' of '+cards.length+' '+(cards.length===1?'project':'projects');
+    empty.hidden=visible!==0;
+  }
+  for(const chip of chips)chip.addEventListener('click',()=>{
+    domain=chip.dataset.domain;
+    for(const other of chips)other.setAttribute('aria-pressed',String(other===chip));
+    update();
+  });
+  search.addEventListener('input',update);
+  type.addEventListener('change',update);
+  sort.addEventListener('change',update);
+  update();
 })();
 
 (() => {

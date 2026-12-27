@@ -8,7 +8,7 @@ from urllib.parse import quote, urlsplit
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / "dist"
 SITE = json.loads((ROOT / "site.json").read_text())
-NAV = [("Home","index.html"),("Projects","projects.html"),("Research","research.html"),("About","about.html"),("CV","cv.html")]
+NAV = [("Projects","index.html#projects")]
 def e(x): return html.escape(str(x),quote=True)
 MEDIA_EXTENSIONS = {".png",".jpg",".jpeg",".webp",".gif",".svg",".pdf",".avif",".bmp",".mp4",".webm",".ico",".zip"}
 def asset(path,prefix="",item=None):
@@ -26,6 +26,8 @@ def asset(path,prefix="",item=None):
         destination /= item["_section"]
         destination /= item["slug"]
     destination /= p
+    if directory == ROOT and OUT.is_dir():
+        shutil.copy2(directory / p, OUT / destination)
     return prefix + quote(destination.as_posix(),safe="/")
 def safe_link(url,prefix="",item=None):
     if not urlsplit(url).scheme: return asset(url,prefix,item)
@@ -87,28 +89,34 @@ def catalog(section):
         result.append(data)
     return sorted(result,key=lambda x:x["date"],reverse=True)
 def contact_links():
-    c=SITE["contact"]
     links=[]
-    for key,label in [("email","Email"),("github","GitHub"),("linkedin","LinkedIn")]:
-        if c.get(key):
-            url="mailto:"+c[key] if key=="email" else safe_link(c[key])
-            links.append(f'<a href="{e(url)}">{label}</a>')
+    for key,label in [("github","GitHub"),("linkedin","LinkedIn")]:
+        url=SITE.get("contact",{}).get(key)
+        if url:
+            links.append(f'<li><a href="{e(safe_link(url))}">{label}</a></li>')
+        elif key=="linkedin":
+            links.append('<li><span class="pending-link" title="Profile URL to be supplied">LinkedIn</span></li>')
     return "".join(links)
 def page(title,active,body,prefix=""):
-    navigation="".join(f'<li><a href="{prefix}{path}"'+(' aria-current="page"' if name==active else '')+f'>{name}</a></li>' for name,path in NAV)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{e(SITE['intro'])}"><title>{e(title)} | {e(SITE['name'])}</title>
 <script>try{{document.documentElement.dataset.theme=localStorage.getItem('portfolio-theme')==='dark'?'dark':'light'}}catch{{document.documentElement.dataset.theme='light'}}</script>
 <link rel="stylesheet" href="{prefix}assets/site.css"><script defer src="{prefix}assets/site.js"></script></head>
-<body><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><div class="shell nav"><a class="brand" href="{prefix}index.html">{e(SITE['name'])}</a><nav aria-label="Main navigation"><ul class="navlinks" id="navlinks">{navigation}</ul></nav><div class="navtools"><button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button><button class="icon-button menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="navlinks">Menu</button></div></div></header><main id="main" class="shell">{body}</main><footer class="footer"><div class="shell footer-inner"><span>{e(SITE['name'])} · {e(SITE['institution'])}</span><div class="footer-links">{contact_links()}</div></div></footer></div></body></html>"""
+<body><a class="skip" href="#main">Skip to content</a><div class="site-wrap"><header class="site-header"><div class="shell nav"><a class="brand" href="{prefix}index.html">{e(SITE['name'])}</a><nav aria-label="Main navigation"><ul class="navlinks" id="navlinks"><li><a href="{prefix}index.html#projects">Projects</a></li>{contact_links()}</ul></nav><div class="navtools"><button class="icon-button" id="theme-toggle" type="button" aria-label="Toggle color theme">Dark</button></div></div></header><main id="main" class="shell">{body}</main><footer class="footer"><div class="shell footer-inner"><div><p>© 2026 {e(SITE['name'])}. All rights reserved to my original content, except where otherwise licensed.</p><p>This is a personal student portfolio. The views expressed are my own and do not represent UCLA or any affiliated organization. Technical content is provided for informational and educational purposes only and does not constitute professional engineering advice.</p></div><a href="{prefix}legal.html">Legal &amp; Privacy</a></div></footer></div></body></html>"""
 def write(path, content):
     p=OUT/path; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(content,encoding="utf-8")
 def heading(title,desc=""):
     return f'<div class="page-header"><h1>{e(title)}</h1>'+ (f'<p>{e(desc)}</p>' if desc else '')+"</div>"
+def domains_for(item):
+    return item.get("domains") or [item["domain"]]
+def type_for(item):
+    return item.get("type") or SITE.get("project_types", {}).get(item["_section"] + "/" + item["slug"]) or ("Research" if item["_section"]=="research" else "Other")
 def card(item,section,prefix=""):
     cover=asset(item.get("cover",""),prefix,item)
-    img=f'<img src="{e(cover)}" alt="{e(item.get("cover_alt",item["title"]))}" loading="lazy">' if cover else ""
-    return f'<article class="project-card" data-domain="{e(item["domain"])}" data-date="{e(item["date"])}">{img}<div class="card-body"><div class="meta">{e(item["domain"])} · {e(item.get("date_label", item["date"][:4]))}</div><h3><a href="{prefix}{section}/{item["slug"]}.html">{e(item["title"])}</a></h3><p>{e(item["summary"])}</p></div></article>'
+    img=f'<img src="{e(cover)}" alt="{e(item.get("cover_alt",item["title"]))}" loading="lazy">' if cover else '<div class="cover-unavailable">Cover not available</div>'
+    categories=domains_for(item)
+    href=f'{prefix}{section}/{item["slug"]}.html'
+    return f'<article class="project-card" data-domains="{e(json.dumps(categories))}" data-type="{e(type_for(item))}" data-date="{e(item["date"])}" data-title="{e(item["title"])}" data-keywords="{e(" ".join(item.get("tags",[])))}"><a class="card-link" href="{e(href)}">{img}<div class="card-body"><div class="meta">{e(" · ".join(categories))}</div><h3>{e(item["title"])}</h3><div class="card-date">{e(item.get("date_label",item["date"][:4]))}</div><p>{e(item["summary"])}</p><span class="view-project">View project →</span></div></a></article>'
 def empty(message,identifier="",hidden=False):
     return f'<div class="empty" {f"id={identifier}" if identifier else ""} {"hidden" if hidden else ""}><p>{e(message)}</p></div>'
 def project_figure(src, alt, caption, cover=False):
@@ -128,7 +136,7 @@ def build():
     if OUT.exists(): shutil.rmtree(OUT)
     OUT.mkdir(); (OUT/"assets").mkdir(); write(".nojekyll","")
     for f in ROOT.iterdir():
-        if f.is_file() and (f.name in ("site.css","site.js") or f.suffix.lower() in MEDIA_EXTENSIONS):
+        if f.is_file() and f.name in ("site.css","site.js",SITE.get("banner")):
             shutil.copy2(f,OUT/"assets"/f.name)
     projects,research=catalog("projects"),catalog("research")
     for item in projects+research:
@@ -142,30 +150,19 @@ def build():
                 target.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copy2(f,target)
     interests="".join(f"<li>{e(x)}</li>" for x in SITE["interests"])
-    selected=[x for x in projects if x.get("featured")][:4] or projects[:4]
-    featured='<div class="cards">'+''.join(card(x,"projects") for x in selected)+'</div>' if selected else empty("Project profiles will be published here.")
-    home=f'<section class="hero"><div><div class="eyebrow">{e(SITE["role"])} · {e(SITE["institution"])}</div><h1>{e(SITE["headline"])}</h1><p class="intro">{e(SITE["intro"])}</p><div class="actions"><a class="button primary" href="projects.html">Explore projects</a><a class="button" href="about.html">About me</a></div></div><aside class="hero-aside"><h2>Areas of interest</h2><ul class="interest-list">{interests}</ul></aside></section><section class="section"><div class="section-heading"><h2>Selected work</h2><a href="projects.html">All projects →</a></div>{featured}</section>'
-    write("index.html",page("Home","Home",home))
-    domains=sorted(set(x["domain"] for x in projects))
-    options="".join(f'<option value="{e(d)}">{e(d)}</option>' for d in domains)
-    filters=f'<div class="filters"><div class="filter"><label for="domain">Technical domain</label><select id="domain"><option value="">All domains</option>{options}</select></div><div class="filter"><label for="sort">Sort by date</label><select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option></select></div><span class="count" id="count" aria-live="polite">{len(projects)} projects</span></div>'
-    grid='<div class="cards" id="gallery">'+''.join(card(x,"projects") for x in projects)+'</div>'
-    write("projects.html",page("Projects","Projects",heading("Projects","Engineering work, organized by technical domain.")+'<div class="page-body">'+filters+grid+empty("No projects published yet." if not projects else "No projects match this domain.","filter-empty",bool(projects))+'</div>'))
-    research_cards='<div class="cards">'+''.join(card(x,"research") for x in research)+'</div>' if research else empty("Research and experience profiles will be published here.")
-    write("research.html",page("Research","Research",heading("Research & experience")+'<div class="page-body">'+research_cards+'</div>'))
-    portrait=asset(SITE.get("portrait",""))
-    picture=f'<img class="portrait" src="{e(portrait)}" alt="{e(SITE["name"])}">' if portrait else ""
-    about=heading("About")+f'<div class="page-body about-grid"><div class="prose"><h2>{e(SITE["name"])}</h2><p>{e(SITE["about"])}</p><h2>Beyond engineering</h2><p>{e(SITE["personal"])}</p></div><aside>{picture}<dl class="about-info"><dt>Institution</dt><dd>{e(SITE["institution"])}</dd><dt>Field</dt><dd>Electrical engineering</dd></dl>{contact_links()}</aside></div>'
-    write("about.html",page("About","About",about))
-    resume=asset(SITE.get("resume",""))
-    cv = (
-        f'<div class="cv-actions">'
-        f'<a class="button primary" href="{e(resume)}" download>Download CV (PDF)</a>'
-        f'<a class="button" href="{e(resume)}" target="_blank" rel="noopener">Open PDF</a>'
-        f'</div>'
-        f'<iframe class="cv-preview" src="{e(resume)}#view=FitH" title="Résumé PDF preview"></iframe>'
-    ) if resume else empty("A downloadable CV will be available here.")
-    write("cv.html",page("CV","CV",heading("Curriculum vitae")+'<div class="page-body">'+cv+'</div>'))
+    highlights="".join(f"<li>{e(x)}</li>" for x in SITE["highlights"])
+    items=sorted(projects+research,key=lambda x:x["date"],reverse=True)
+    domains=sorted({d for x in items for d in domains_for(x)})
+    types=sorted({type_for(x) for x in items})
+    choices=lambda values: "".join(f'<option value="{e(x)}">{e(x)}</option>' for x in values)
+    chips='<button type="button" class="domain-chip" aria-pressed="true" data-domain="">All</button>'+''.join(f'<button type="button" class="domain-chip" aria-pressed="false" data-domain="{e(d)}">{e(d)}</button>' for d in domains)
+    home=f"""<section class="home-banner"><img class="banner-image" src="{e(asset(SITE['banner']))}" alt="" width="2034" height="1086" fetchpriority="high"><div class="banner-content"><h1>{e(SITE['headline'])}</h1><p class="banner-intro">{e(SITE['intro'])}</p><div class="banner-facts"><section><h2>Areas of Interest</h2><ul>{interests}</ul></section><section><h2>Academic Highlights</h2><ul>{highlights}</ul></section></div></div></section>
+<section id="projects" class="collection"><div class="section-heading"><h2>Projects</h2><span class="count" id="count" aria-live="polite">{len(items)} of {len(items)} projects</span></div>
+<div class="collection-controls"><div class="filter search-filter"><label for="project-search">Search</label><input type="search" id="project-search" placeholder="Search projects…"></div><div class="filter"><label for="project-type">Project type</label><select id="project-type"><option value="">All types</option>{choices(types)}</select></div><div class="filter"><label for="sort">Sort</label><select id="sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="alpha">Alphabetical</option></select></div></div>
+<div class="domain-filters" aria-label="Technical area">{chips}</div><div class="cards" id="gallery">{''.join(card(x,x["_section"]) for x in items)}</div>{empty("No matching projects.","filter-empty",bool(items))}</section>"""
+    write("index.html",page("Home","Projects",home))
+    legal=heading("Legal & Privacy")+'<article class="prose page-body">'+markdown((ROOT/"legal.md").read_text(), "")+'</article>'
+    write("legal.html",page("Legal & Privacy","",legal))
     for section,items,active in [("projects",projects,"Projects"),("research",research,"Research")]:
         for item in items:
             img=asset(item.get("cover",""),"../",item)
@@ -194,7 +191,7 @@ def build():
                 actions = '<div class="actions">' + ''.join(buttons) + '</div>'
                 if item.get("links_note"):
                     actions += f'<p class="project-link-note">{e(item["links_note"])}</p>'
-            body=f'<header class="page-header detail-header"><a class="back" href="../{section}.html">← {active}</a><div class="eyebrow">{e(item["domain"])}{("" if metadata else " · "+e(item.get("date_label",item["date"][:4])))}</div><h1>{e(item["title"])}</h1><p>{e(item.get("subtitle",item["summary"]))}</p>{metadata}{tags}{actions}</header><div class="page-body">{cover}<article class="{article_class}">{article}</article></div>'
+            body=f'<header class="page-header detail-header"><a class="back" href="../index.html#projects">← Projects</a><div class="eyebrow">{e(item["domain"])}{("" if metadata else " · "+e(item.get("date_label",item["date"][:4])))}</div><h1>{e(item["title"])}</h1><p>{e(item.get("subtitle",item["summary"]))}</p>{metadata}{tags}{actions}</header><div class="page-body">{cover}<article class="{article_class}">{article}</article></div>'
             write(f'{section}/{item["slug"]}.html',page(item["title"],active,body,"../"))
     print(f"Built {len(list(OUT.rglob('*.html')))} pages in {OUT}")
 if __name__=="__main__": build()

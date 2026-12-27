@@ -3,6 +3,7 @@
   "title": "Your project title",
   "date": "2026-12-22",
   "domain": "Digital IC & VLSI",
+  "type": "Independent",
   "summary": "A concise explanation of the work.",
   "cover": "",
   "featured": false

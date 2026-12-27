@@ -1,26 +1,28 @@
-# Andy D Liu — portfolio
-A static, dependency-free multi-page site. Academic minimalism + modern engineering; light-by-default theme with a dark-mode switch, deep blue, English, optional portrait on About only. Project and research catalogs start empty.
+# Andy D Liu — engineering portfolio
 
-## Preview
-Run the following commands to build and preview locally:
+Static, dependency-free project directory with separate technical project pages.
+
+## Local preview
+
+Run `python build.py`, then open `dist/index.html` after the build, or serve it using:
+
 ```sh
-python build.py
 python -m http.server 8000 --directory dist
 ```
-Then visit http://localhost:8000. Python 3.10+ is needed to rebuild, not to open the generated pages.
 
 ## Update content
-- `site.json`: name, homepage text, interests, biography, portrait, CV and contact details. Empty optional fields are intentionally hidden.
-- To add a project, create `projects/your-slug/project.md` using `item.example.md`. For research, use `research/your-slug/project.md`.
-- Store each project's cover next to its Markdown file and its figures, PDFs and downloads in its own `assets/` folder. Reference them as `cover.png` or `assets/my-file.png`. Shared portrait and CV files remain at the repository root.
-- Markdown supports headings ## and ###, paragraphs, unordered lists, inline code, bold, fenced code, links and images. Raw HTML, tables, math rendering and nested lists are not supported yet.
-- Run `python build.py` to regenerate the entire site. Never manually edit `dist`; it is overwritten on rebuild.
 
-## Publish via GitHub Pages
-1. Create a new repository on GitHub (e.g., `<username>.github.io` for a root domain, or `portfolio` for a project site).
-2. Upload all extracted files (no directories) to the repository root. Open `pages.yml` on GitHub, use the pencil icon, and change its filename to `.github/workflows/pages.yml` (or create a new file at that path with the same contents, then delete the root copy).
-3. In repository Settings → Pages, select GitHub Actions as the source.
-4. Run the Build and deploy portfolio workflow from Actions (subsequent main pushes run it automatically).
-5. Open the URL shown by the successful deployment. Relative paths work for either repository type.
+- Edit `site.json` for homepage text, interests, academic highlights and professional links.
+- Replace `banner.jpg` to update the homepage illustration.
+- For a new project, create `projects/your-slug/project.md` using `item.example.md`; research can also live at `research/your-slug/project.md`. Both collections appear on the homepage.
+- Put cover images beside project.md and figures/downloads in the project's own assets folder.
+- Use `domain` for the primary technical area; optionally specify `domains` as a list for multiple categories.
+- Use `type` for project classification (Independent, Student Organization, Research, Course Project, etc.). Existing projects can also be classified in the site.json project_types map.
+- Edit `legal.md` for the Legal & Privacy page.
+- Run `python test_build.py` to rebuild and check local links.
 
-The repository and public deployment have not been created. No external services, analytics, fabricated projects, portrait, CV or contact links are included.
+## Deployment
+
+The GitHub Actions workflow at `.github/workflows/pages.yml` builds and deploys the dist directory. Never edit dist manually.
+
+Only publish content that you are authorized to share. The redesigned portfolio does not publish a CV page or automatically compile a résumé. Public repository source files remain publicly accessible independently of the generated website.

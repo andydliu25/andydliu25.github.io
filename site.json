@@ -3,15 +3,25 @@
   "role": "Electrical Engineering Undergraduate",
   "institution": "UCLA",
   "headline": "Exploring hardware, from circuits to systems.",
-  "intro": "I'm an electrical engineering undergraduate at UCLA interested in computer architecture, integrated circuits, and hardware systems.",
-  "interests": ["Computer architecture", "Integrated circuits & VLSI", "Embedded & hardware systems"],
-  "about": "I'm studying electrical engineering at UCLA. My technical interests span computer architecture, IC design, and the relationship between hardware and the systems it enables.",
-  "personal": "Outside engineering, I'm a pianist with a particular interest in classical music.",
-  "portrait": "",
-  "resume": "resume.pdf",
+  "intro": "I am a second-year Electrical Engineering undergraduate at UCLA. Alongside my studies, I work as an undergraduate research assistant and serve as a staff pianist at UCLA.",
+  "interests": [
+    "Computer Architecture",
+    "Integrated Circuits & VLSI",
+    "Embedded & Hardware Systems"
+  ],
   "contact": {
-    "email": "",
-    "github": "",
-    "linkedin": ""
+    "github": "https://github.com/andydliu25",
+    "linkedin": "https://www.linkedin.com/in/andy-d-liu-323454385/"
+  },
+  "highlights": [
+    "GPA: 4.00 / 4.00",
+    "Dean's Honors List (All Quarters)",
+    "ECE Fast Track",
+    "Tau Beta Pi & Eta Kappa Nu (HKN)"
+  ],
+  "banner": "banner.jpg",
+  "project_types": {
+    "projects/minilang": "Independent",
+    "projects/stm32": "Student Organization"
   }
 }
