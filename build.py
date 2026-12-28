@@ -128,7 +128,7 @@ def project_figure(src, alt, caption, cover=False):
 def project_metadata(item):
     fields = item.get("project_meta", {})
     if not fields: return ""
-    order = ("Context", "Role", "Timeline", "Tools", "Status")
+    order = ("Context", "Role", "Timeline", "Technology", "Tools", "Status")
     return '<dl class="project-meta">' + ''.join(
         f'<div><dt>{e(label)}</dt><dd>{e(fields[label])}</dd></div>'
         for label in order if fields.get(label)) + '</dl>'

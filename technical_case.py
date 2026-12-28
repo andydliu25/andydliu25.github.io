@@ -2,6 +2,12 @@
 import re
 
 def technical_case(item, markdown, inline, e, asset, figure):
+    if item.get("format") == "html":
+        # Trusted, reviewed HTML fragment maintained alongside this project.
+        # Resolve its explicit local asset tokens through the shared validation.
+        return re.sub(r'(src|href)="asset:([^"]+)"',
+                      lambda match: f'{match[1]}="{e(asset(match[2], "../"))}"',
+                      item["body"].strip())
     # Each numbered section gets the same heading and contents treatment as MiniLang.
     pattern = r"^## (.+)$"
     chunks = re.split(pattern, item["body"], flags=re.M)

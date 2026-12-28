@@ -174,3 +174,20 @@ main.shell:has(.home-banner){max-width:none;padding:0;width:100%;overflow:hidden
  .collection{padding:26px 20px 42px}
  [data-theme=dark] .home-banner:after{background:linear-gradient(180deg,#111923f7,#111923dd 67%,#11192360)}
 }
+
+/* Digital Tapeout: expandable tables and excerpts, using the shared case-study style. */
+.dt-article details{border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:15px 20px;margin:22px 0;min-width:0}
+.dt-article summary{font-weight:650;cursor:pointer;color:var(--accent)}
+.dt-article details[open]>summary{margin-bottom:20px}
+.dt-article h4{font-size:.98rem;margin:23px 0 10px;line-height:1.4}
+.dt-article .optimization-list{padding-left:22px}
+.dt-article .optimization-list li{margin-bottom:16px}
+.dt-article .optimization-list strong{color:var(--text)}
+.dt-article .source-label,.dt-article .figure-note,.dt-article .zoom-hint{font-size:.82rem;color:var(--muted)}
+.dt-article .source-label{margin-bottom:9px}
+.dt-article pre{font-size:.84rem;line-height:1.65;white-space:pre;tab-size:2;max-width:100%}
+.dt-article .source-footer{border-top:1px solid var(--line);padding-top:22px;font-size:.85rem;color:var(--muted);margin-top:12px}
+.dt-article .case-table-wrap{max-width:100%}
+.dt-article .case-table th,.dt-article .case-table td{overflow-wrap:break-word}
+.dt-article .case-section{min-width:0}
+@media(max-width:620px){.dt-article details{padding:13px}.dt-article .case-table{font-size:.82rem}.dt-article .case-table th,.dt-article .case-table td{padding:10px 11px}}
